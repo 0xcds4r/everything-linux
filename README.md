@@ -112,6 +112,25 @@ sudo gtk-update-icon-cache -f -t /usr/local/share/icons/hicolor
 sudo update-desktop-database /usr/local/share/applications
 ```
 
+### Fast install
+
+```bash
+curl -fsSL https://github.com/0xcds4r/everything-linux/releases/latest/download/everything-linux-x86_64.tar.gz \
+  | sudo tar -xz -C /usr/local --strip-components=3
+sudo gtk-update-icon-cache -f -t /usr/local/share/icons/hicolor
+sudo update-desktop-database /usr/local/share/applications
+```
+
+For a user-local install:
+
+```bash
+mkdir -p ~/.local
+curl -fsSL https://github.com/0xcds4r/everything-linux/releases/latest/download/everything-linux-x86_64.tar.gz \
+  | tar -xz -C ~/.local --strip-components=3
+gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
+update-desktop-database ~/.local/share/applications
+```
+
 The version is stored in [`VERSION`](VERSION).
 
 ## Usage

@@ -1,0 +1,35 @@
+# Build output
+build/
+builds/
+objs/
+*.o
+*.d
+*.a
+*.so
+*.dylib
+
+# Local tooling
+compile_commands.json
+.cache/
+__pycache__/
+.clangd/
+.vscode/
+.idea/
+docs/
+
+# Reverse-engineering input: proprietary original binary
+.for_decompile/
+
+# Runtime state
+imgui.ini
+*.log
+Everything*.ini
+
+# Editor / OS noise
+.DS_Store
+*~
+*.swp
+
+# Release artifacts
+everything-linux-*.tar.gz
+everything-linux-*.tar.gz.sha256

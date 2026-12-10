@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Everything
+X-App-Version=0.0.4
+GenericName=File Search
+Comment=Fast local filename search
+Exec=everything-linux
+Icon=everything-linux
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=search;files;find;everything;
+StartupNotify=true

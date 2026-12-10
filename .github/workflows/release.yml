@@ -1,0 +1,98 @@
+name: Release latest
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-latest
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglfw3-dev libgl1-mesa-dev
+
+      - name: Read version
+        run: echo "VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: make -j"$(nproc)"
+
+      - name: Test
+        run: make test
+
+      - name: Move latest tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest "$GITHUB_SHA"
+          git push -f origin refs/tags/latest
+
+      - name: Package release tree
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/everything-linux-stage"
+          rm -rf "$stage"
+          mkdir -p "$stage/usr/local/bin"
+          mkdir -p "$stage/usr/local/share/applications"
+          mkdir -p "$stage/usr/local/share/everything-linux/fonts"
+
+          install -m 755 builds/everything "$stage/usr/local/bin/everything-linux"
+          install -m 644 data/everything-linux.desktop \
+            "$stage/usr/local/share/applications/everything-linux.desktop"
+          cp external/fonts/*.ttf external/fonts/LICENSE-IBMPlex.txt \
+            "$stage/usr/local/share/everything-linux/fonts/"
+
+          for size in 16 24 32 48 64 128 256; do
+            install -Dm 644 "data/icons/everything-${size}.png" \
+              "$stage/usr/local/share/icons/hicolor/${size}x${size}/apps/everything-linux.png"
+          done
+          install -m 644 /usr/share/icons/hicolor/index.theme \
+            "$stage/usr/local/share/icons/hicolor/index.theme"
+
+          tar -C "$stage" -czf everything-linux-x86_64.tar.gz .
+          sha256sum everything-linux-x86_64.tar.gz > everything-linux-x86_64.tar.gz.sha256
+
+      - name: Publish latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Everything for Linux (latest)
+          body: |
+            Automated latest build.
+
+            - Version: `${{ env.VERSION }}`
+            - Commit: `${{ github.sha }}`
+            - Asset: `everything-linux-x86_64.tar.gz`
+
+            Install:
+
+            ```bash
+            curl -L -o /tmp/everything-linux.tar.gz \
+              https://github.com/${{ github.repository }}/releases/latest/download/everything-linux-x86_64.tar.gz
+            mkdir -p /tmp/everything-linux
+            tar -xzf /tmp/everything-linux.tar.gz -C /tmp/everything-linux
+            sudo cp -r /tmp/everything-linux/usr/local/. /usr/local/
+            sudo gtk-update-icon-cache -f -t /usr/local/share/icons/hicolor
+            sudo update-desktop-database /usr/local/share/applications
+            ```
+          files: |
+            everything-linux-x86_64.tar.gz
+            everything-linux-x86_64.tar.gz.sha256
+          make_latest: "true"
+          prerelease: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          target_commitish: ${{ github.sha }}

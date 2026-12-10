@@ -1,25 +1,53 @@
-TARGET = builds/everything
+TARGET := builds/everything
 
-CXX = g++
-CXXFLAGS = -Wall -w -O3 -std=c++17 -lstdc++fs -g -I.
+CXX ?= g++
+CXXFLAGS ?= -O3 -std=c++17 -pthread -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers \
+            -MMD -MP -I. -Isrc -Iexternal -Iexternal/imgui
+LIBS := -lGL -lglfw -ldl -lpthread
 
-LIBS = -lGL -lGLEW -lglfw -ldl -lpthread
+SRC := $(shell find src -name '*.cpp') $(wildcard external/imgui/*.cpp)
+OBJ := $(patsubst %.cpp,build/obj/%.o,$(SRC))
+DEP := $(OBJ:.o=.d)
 
-SRC_DIRS += $(shell find . -name "*.cpp")
+TEST_TARGET := build/tests/everything-tests
+TEST_SRC := tests/test_main.cpp \
+            src/core/Config.cpp \
+            src/platform/Platform.cpp \
+            src/search/Query.cpp \
+            src/search/QueryParser.cpp \
+            src/search/Matcher.cpp \
+            src/search/SearchEngine.cpp \
+            src/index/IndexDatabase.cpp \
+            src/index/VolumeScanner.cpp
+TEST_OBJ := $(patsubst %.cpp,build/test-obj/%.o,$(TEST_SRC))
+TEST_DEP := $(TEST_OBJ:.o=.d)
+TEST_LIBS := -lpthread
 
-OBJS = $(patsubst %.cpp,objs/%.o,$(SRC_DIRS))
+$(TARGET): $(OBJ)
+	@mkdir -p $(dir $@)
+	$(CXX) $(OBJ) -o $@ $(LIBS)
 
-$(TARGET): $(OBJS)
-	$(CXX) -o $@ $(OBJS) $(LIBS)
-
-objs/%.o: %.cpp
+build/obj/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
+$(TEST_TARGET): $(TEST_OBJ)
+	@mkdir -p $(dir $@)
+	$(CXX) $(TEST_OBJ) -o $@ $(TEST_LIBS)
+
+build/test-obj/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+test: $(TEST_TARGET)
+	./$(TEST_TARGET)
+
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -rf build objs $(TARGET)
 
 run: $(TARGET)
 	./$(TARGET)
 
-.PHONY: clean run
+-include $(DEP) $(TEST_DEP)
+
+.PHONY: clean run test

@@ -30,6 +30,14 @@ language.
 - Settings dialog with per-option explanations, validation and unsaved-change state.
 - Original Everything icon, IBM Plex fonts and a hicolor desktop installation.
 
+## Screenshots
+
+| Main window | Searching |
+|---|---|
+| <img src="assets/screenshots/main.png" alt="Main window" width="100%"> | <img src="assets/screenshots/searching.png" alt="Search results" width="100%"> |
+
+<img src="assets/screenshots/settings.png" alt="Settings" width="100%">
+
 ## Build
 
 Dependencies:

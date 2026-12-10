@@ -225,6 +225,6 @@ Typed commands in the search bar:
 ## Credits
 
 - Original idea: Everything by voidtools.
-- Previous Linux prototype: 0xcds4r.
+- Linux prototype: 0xcds4r.
 - IBM Plex fonts: IBM, SIL Open Font License 1.1, see
   `external/fonts/LICENSE-IBMPlex.txt`.
